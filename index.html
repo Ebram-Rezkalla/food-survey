@@ -3,408 +3,1296 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invito Speciale Stasera 🍣❤️</title>
+    <title>Calendario dell'Avvento Magico 🎄</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
-        * { box-sizing: border-box; touch-action: manipulation; }
+        :root {
+            --red: #c0392b;
+            --dark-red: #8e1c13;
+            --green: #1e5631;
+            --gold: #f1c40f;
+            --cream: #fdf2e9;
+            --card-bg: rgba(11, 38, 21, 0.78);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top, #1e5631, #0b2615);
+            color: var(--cream);
             min-height: 100vh;
-            margin: 0;
-            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
-            text-align: center;
-            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px 16px 40px;
+            position: relative;
+        }
+
+        /* Tasto Audio in alto a destra */
+        .sound-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 50;
+            background: rgba(142, 28, 19, 0.9);
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            transition: transform 0.2s;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.08);
+        }
+
+        /* Effetto Neve */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: #fff;
+            font-size: 1em;
+            font-family: Arial, sans-serif;
+            text-shadow: 0 0 5px #000;
             user-select: none;
+            z-index: 1;
+            pointer-events: none;
+            animation-name: fall, shake;
+            animation-timing-function: linear, ease-in-out;
+            animation-iteration-count: infinite, infinite;
+            animation-play-state: running, running;
+        }
+
+        @keyframes fall {
+            0% { top: -10%; }
+            100% { top: 100%; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(30px); }
         }
 
         .container {
-            background: rgba(255, 255, 255, 0.96);
-            padding: 2.2rem 1.5rem;
-            border-radius: 24px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
-            width: 100%;
-            max-width: 450px;
             position: relative;
-            animation: fadeIn 0.4s ease-in-out;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        h1 { color: #d63384; font-size: 1.5rem; margin-bottom: 0.5rem; }
-        p { color: #555; font-size: 0.95rem; line-height: 1.4; }
-
-        .hidden { display: none; }
-
-        /* BOTTONI PRIMA SCHERMATA */
-        .btn-group {
+            z-index: 10;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            gap: 15px;
-            margin-top: 25px;
-            flex-wrap: wrap;
-        }
-
-        #btn-si { background-color: #28a745; color: white; box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3); }
-        #btn-no { background-color: #dc3545; color: white; box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3); }
-        .scappa { position: fixed !important; z-index: 1000; }
-
-        .level-badge {
-            background: #ffe4e1;
-            color: #d63384;
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-weight: bold;
-            font-size: 0.85rem;
-            display: inline-block;
-            margin-bottom: 10px;
-        }
-
-        .ingredients-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin: 15px 0;
-        }
-
-        .ingredient {
-            background: #fff;
-            border: 2px solid #ffb6c1;
-            border-radius: 14px;
-            padding: 12px;
-            cursor: grab;
-            transition: transform 0.2s, border-color 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
-        }
-
-        .ingredient .icon { font-size: 1.6rem; }
-        .ingredient .name { font-size: 0.9rem; font-weight: bold; color: #333; }
-
-        .ingredient:active { cursor: grabbing; transform: scale(1.03); }
-
-        /* PIATTO TARGET */
-        .drop-zone {
-            background: #fff0f5;
-            border: 3px dashed #d63384;
-            border-radius: 20px;
-            padding: 15px;
-            min-height: 100px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-            transition: background-color 0.3s;
-        }
-
-        .drop-zone.drag-over { background-color: #ffe4e1; border-style: solid; }
-        .plate-placeholder { color: #aaa; font-style: italic; font-size: 0.85rem; }
-
-        .feedback-msg {
-            height: 28px;
-            color: #dc3545;
-            font-weight: bold;
-            font-size: 0.85rem;
-            margin-bottom: 10px;
-        }
-
-        /* ORARIO & SCHERMATA FINALE */
-        select {
+            text-align: center;
+            max-width: 520px;
             width: 100%;
-            padding: 12px 15px;
-            font-size: 1.1rem;
-            border-radius: 12px;
-            border: 2px solid #d63384;
-            background: white;
-            color: #333;
-            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        h1 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 2.7rem;
+            color: var(--gold);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+            margin-bottom: 4px;
+        }
+
+        p.subtitle {
+            font-size: 0.98rem;
+            margin-bottom: 14px;
+            color: #f9e79f;
+        }
+
+        /* Countdown Natale */
+        .countdown-box {
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(241, 196, 15, 0.55);
+            border-radius: 14px;
+            padding: 8px 18px;
+            margin-bottom: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: #fdebd0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .countdown-box strong {
+            color: var(--gold);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Contenitore Ruota */
+        .wheel-container {
+            position: relative;
+            width: 340px;
+            height: 340px;
+            margin-bottom: 22px;
+            border-radius: 50%;
+            box-shadow: 0 0 25px rgba(241, 196, 15, 0.5), 0 10px 20px rgba(0,0,0,0.5);
+            border: 8px solid var(--gold);
+            background: var(--gold);
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            border-top: 32px solid var(--red);
+            filter: drop-shadow(0 3px 3px rgba(0,0,0,0.5));
+            z-index: 20;
+        }
+
+        .center-cap {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: var(--red);
+            border: 4px solid var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            z-index: 15;
+        }
+
+        button#spin-btn {
+            background: linear-gradient(145deg, var(--red), var(--dark-red));
+            color: var(--gold);
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 1.9rem;
+            padding: 12px 38px;
+            border: 3px solid var(--gold);
+            border-radius: 50px;
             cursor: pointer;
-            margin: 15px 0 20px 0;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            min-width: 240px;
         }
 
-        button, .btn-link {
-            padding: 14px 24px;
-            font-size: 1.05rem;
-            font-weight: bold;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
-            display: inline-block;
+        button#spin-btn:hover:not(:disabled) {
+            transform: scale(1.04);
+            box-shadow: 0 8px 20px rgba(241, 196, 15, 0.4);
         }
 
-        .pass-card {
-            border: 2px dashed #d63384;
-            background: #fff;
-            padding: 20px;
-            border-radius: 16px;
-            margin-top: 15px;
+        button#spin-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
         }
 
-        .badge {
-            background: #d63384;
-            color: white;
-            padding: 4px 14px;
+        .status-pills {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 14px;
+        }
+
+        .pill {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(241, 196, 15, 0.35);
+            padding: 5px 14px;
             border-radius: 20px;
             font-size: 0.85rem;
-            font-weight: bold;
-            text-transform: uppercase;
+            color: #f9e79f;
+        }
+
+        /* Sezione Voucher / Regali Sbloccati */
+        .gifts-section {
+            margin-top: 26px;
+            width: 100%;
+            background: var(--card-bg);
+            border: 2px solid rgba(241, 196, 15, 0.5);
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+            text-align: left;
+        }
+
+        .gifts-section h2 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 1.9rem;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .empty-gifts {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #d5dbdb;
+            padding: 10px 0;
+        }
+
+        .gift-card {
+            background: rgba(253, 242, 233, 0.95);
+            color: #2c3e50;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-left: 6px solid var(--red);
+            transition: opacity 0.2s;
+        }
+
+        .gift-card.pending-activation {
+            border-left-color: var(--gold);
+        }
+
+        .gift-card.redeemed {
+            opacity: 0.65;
+            border-left-color: var(--green);
+        }
+
+        .gift-info {
+            flex: 1;
+        }
+
+        .gift-title {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--dark-red);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .gift-card.redeemed .gift-title {
+            text-decoration: line-through;
+            color: var(--green);
+        }
+
+        .gift-desc {
+            font-size: 0.85rem;
+            color: #4a5568;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .gift-validity {
+            display: inline-block;
+            margin-top: 6px;
+            background: rgba(30, 86, 49, 0.12);
+            color: var(--green);
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 8px;
+        }
+
+        .gift-date {
+            font-size: 0.72rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .activate-btn {
+            background: linear-gradient(145deg, var(--red), var(--dark-red));
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.2s;
+        }
+
+        .activate-btn:hover {
+            transform: scale(1.04);
+        }
+
+        .redeem-btn {
+            background: var(--green);
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .redeem-btn:hover {
+            background: #145a32;
+        }
+
+        .gift-card.redeemed .redeem-btn {
+            background: #7f8c8d;
+        }
+
+        /* Modal Risultato */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal {
+            background: var(--cream);
+            color: #2c3e50;
+            padding: 28px 24px;
+            border-radius: 20px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            border: 5px solid var(--red);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal .close-modal-btn {
+            display: inline-block;
+            background: var(--green);
+            color: #fff;
+            border: none;
+            padding: 10px 26px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal h2 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 2.2rem;
+            color: var(--red);
+            margin-bottom: 10px;
+        }
+
+        .modal p {
+            font-size: 1.02rem;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .modal .envelope-note {
+            background: rgba(241, 196, 15, 0.22);
+            border: 1px dashed var(--red);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--dark-red);
+            margin-bottom: 14px;
+        }
+
+        .modal-code-box {
+            display: none;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .modal-code-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .modal-code-input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 2px solid var(--red);
+            background: #fff;
+            color: #2c3e50;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+        }
+
+        .modal-code-submit {
+            background: var(--green);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .modal-code-feedback {
+            margin-top: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-align: center;
+            min-height: 18px;
+        }
+
+        .modal-code-feedback.error {
+            color: var(--dark-red);
+        }
+
+        .modal-code-feedback.success {
+            color: var(--green);
+        }
+
+        .modal-unlocked-details {
+            display: none;
+            background: rgba(30, 86, 49, 0.1);
+            border: 1px solid var(--green);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+            text-align: left;
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }
+
+        .modal-unlocked-details strong {
+            color: var(--green);
+            display: block;
+            margin-top: 6px;
+            font-size: 0.82rem;
+        }
+
+        .modal .close-modal-btn {
+            display: none;
+            background: var(--green);
+            color: #fff;
+            border: none;
+            padding: 10px 26px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @media (max-width: 420px) {
+            .wheel-container {
+                width: 286px;
+                height: 286px;
+            }
+            h1 { font-size: 2.2rem; }
+            .modal-code-form {
+                flex-direction: column;
+            }
+            .gift-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .redeem-btn, .activate-btn {
+                align-self: flex-end;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- SCHERMATA 1: Domanda Trabocchetto -->
-    <div id="schermata1" class="container">
-        <h1>Programmi per stasera? 🤔</h1>
-        <p>Stasera si va a sushi, ma prima dimostra di essere una vera SUSHIGIRL!</p>
-        <div class="btn-group">
-            <button id="btn-si">Accetta la Sfida 🍣</button>
-            <button id="btn-no">Non ho voglia 😜</button>
+    <button class="sound-toggle" id="sound-toggle" title="Attiva/Disattiva audio e musica">🔊</button>
+
+    <div class="container">
+        <h1>🎄 Calendario dell'Avvento 🎄</h1>
+        <p class="subtitle">Gira la ruota e scopri il tuo regalo di oggi, amore!</p>
+
+        <div class="countdown-box" id="christmas-countdown">
+            🎅 Caricamento conto alla rovescia...
+        </div>
+
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <canvas id="wheel" width="500" height="500"></canvas>
+            <div class="center-cap">🎁</div>
+        </div>
+
+        <button id="spin-btn">Gira la Ruota!</button>
+
+        <div class="status-pills">
+            <div class="pill" id="date-info"></div>
+            <div class="pill" id="attempts-info"></div>
+        </div>
+
+        <!-- Sezione Voucher / Ticket Sbloccati -->
+        <div class="gifts-section">
+            <h2>🎟️ I Tuoi Ticket Sbloccati</h2>
+            <div id="gifts-list"></div>
         </div>
     </div>
 
-    <!-- SCHERMATA 2: IL GIOCO EXPERT -->
-    <div id="schermata2" class="container hidden">
-        <span id="level-badge" class="level-badge">Livello 1 di 3</span>
-        <h1 id="game-title">Nigiri Sake Aburi 🍣🔥</h1>
-        <p id="game-desc">Seleziona solo gli ingredienti corretti per questa preparazione!</p>
+    <!-- Modal Risultato -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h2 id="modal-title">Sorpresa!</h2>
+            <p id="modal-text"></p>
+            <div class="envelope-note" id="modal-envelope-note" style="display:none;"></div>
 
-        <!-- GRIGLIA INGREDIENTI -->
-        <div id="ingredients-grid" class="ingredients-grid"></div>
+            <!-- Input codice visibile quando vince o clicca "Attiva" -->
+            <div class="modal-code-box" id="modal-code-box">
+                <form class="modal-code-form" id="modal-code-form">
+                    <input
+                        type="text"
+                        class="modal-code-input"
+                        id="modal-code-input"
+                        placeholder="Codice nella busta..."
+                        autocomplete="off"
+                        dir="auto"
+                    />
+                    <button type="submit" class="modal-code-submit">Sblocca</button>
+                </form>
+                <div class="modal-code-feedback" id="modal-code-feedback"></div>
+            </div>
 
-        <!-- PIATTO TARGET -->
-        <div id="plate" class="drop-zone">
-            <span id="placeholder-text" class="plate-placeholder">Componi la ricetta da vera Chef... 🥢</span>
-        </div>
+            <!-- Dettagli e validità mostrati dopo aver inserito il codice corretto -->
+            <div class="modal-unlocked-details" id="modal-unlocked-details"></div>
 
-        <div id="feedback" class="feedback-msg"></div>
-    </div>
-
-    <!-- SCHERMATA 3: SELEZIONE ORARIO -->
-    <div id="schermata3" class="container hidden">
-        <span class="badge">SUSHIGIRL Professionista! 🏆</span>
-        <h1>Test Superato Habibty!</h1>
-        <p>Hai dimostrato di essere un'esperta inarrivabile. Ora scegli l'orario per stasera:</p>
-
-        <label for="select-ora" style="font-weight: bold; color: #d63384; display: block; margin-top: 15px;">
-            A che ora ci andiamo? 🕗
-        </label>
-        <select id="select-ora">
-            <option value="19:30">19:30</option>
-            <option value="20:00">20:00</option>
-            <option value="20:30" selected>20:30</option>
-            <option value="21:00">21:00</option>
-            <option value="21:30">21:30</option>
-        </select>
-
-        <button id="btn-conferma-ora" style="background-color: #d63384; color: white; width: 100%;">
-            Conferma Orario & Prenota! 🎉
-        </button>
-    </div>
-
-    <!-- SCHERMATA 4: BIGLIETTO FINALE WHATSAPP -->
-    <div id="schermata4" class="container hidden">
-        <span class="badge">Prenotazione Confermata</span>
-        <h1>Ci vediamo stasera Amore! 🎉❤️</h1>
-        
-        <div class="pass-card">
-            <p><strong>Evento:</strong> Abbuffata di Sushi 🍣</p>
-            <p><strong>Orario scelto:</strong> Stasera ore <span id="ora-confermata" style="color: #d63384; font-weight: bold;">20:30</span> 🕗</p>
-            <p><strong>Conto:</strong> Offro io! 💳😊</p>
-            <p><strong>Codice Sconto:</strong> TI-AMO-100!❤️ </p>
-        </div>
-
-        <div style="margin-top: 25px;">
-            <a id="whatsapp-link" href="#" class="btn-link" style="background-color: #25D366; color: white; width: 100%;">
-                Invia conferma su WhatsApp 📲
-            </a>
+            <button class="close-modal-btn" id="close-modal-btn" onclick="closeModal()">Chiudi ❄️</button>
         </div>
     </div>
 
     <script>
-        // Bottone che scappa
-        const btnSi1 = document.getElementById('btn-si');
-        const btnNo1 = document.getElementById('btn-no');
-        const schermata1 = document.getElementById('schermata1');
-        const schermata2 = document.getElementById('schermata2');
+        /* ==========================================
+           CONFIGURAZIONE PREMI, DATE E CODICI BUSTA
+        ========================================== */
+        const MAX_ATTEMPTS_PER_DAY = 3;
+        const COOLDOWN_MS = 60 * 1000; // 1 minuto
+        const STORAGE_KEY = 'avvento_ruota_state_v4';
 
-        let clickNoCount = 0;
-        const frasiNo = ["Non ho voglia 😜", "Sicura?? 🥺", "Guarda che c'è il sushi!! 🍣", "Daiiii ❤️", "Tasto rotto! 😂"];
-
-        function scappa(bottone) {
-            bottone.classList.add('scappa');
-            clickNoCount = (clickNoCount + 1) % frasiNo.length;
-            bottone.innerText = frasiNo[clickNoCount];
-
-            const currentSize = parseFloat(window.getComputedStyle(btnSi1).fontSize);
-            btnSi1.style.fontSize = (currentSize + 2) + 'px';
-
-            const x = Math.random() * (window.innerWidth - bottone.offsetWidth - 20);
-            const y = Math.random() * (window.innerHeight - bottone.offsetHeight - 20);
-            bottone.style.left = Math.max(10, x) + 'px';
-            bottone.style.top = Math.max(10, y) + 'px';
-        }
-
-        btnNo1.addEventListener('mouseover', () => scappa(btnNo1));
-        btnNo1.addEventListener('touchstart', (e) => { e.preventDefault(); scappa(btnNo1); });
-
-        btnSi1.addEventListener('click', () => {
-            schermata1.classList.add('hidden');
-            schermata2.classList.remove('hidden');
-            caricaLivello(0);
-        });
-
-        // DATI LIVELLI SUSHI EXPERT (SENZA SUB)
-        const livelli = [
+        const prizes = [
             {
-                titolo: "Nigiri Sake 🍣🔥",
-                desc: "Componi un <strong>Nigiri Sake</strong> a regola d'arte:",
-                richiesti: ["shari", "sake", "teriyaki"],
-                ingredienti: [
-                    { id: "shari", icon: "🍚", name: "Shari" },
-                    { id: "sake", icon: "🐟", name: "Sake" },
-                    { id: "teriyaki", icon: "🍯", name: "Teriyaki" },
-                    { id: "rice_plain", icon: "🍚", name: "Riso Bianco" },
-                    { id: "mayo", icon: "🧴", name: "Maionese" }
-                ],
-                errori: {
-                    rice_plain: "❌ Errore! Un vero chef usa lo Shari, non il riso in bianco!",
-                    mayo: "❌ Ehi! Niente maionese da supermercato sui Nigiri"
-                }
+                id: 1,
+                label: "Relax 💆‍♀️",
+                full: "Pacchetto Relax: massaggio rilassante, maschera viso accompagnata da tisana calda clada.",
+                validity: "Valido fino all'infinito ma solo per una volta 😎"
             },
             {
-                titolo: "Ebi Uramaki 🍤🥑",
-                desc: "Seleziona gli elementi per un <strong>Uramaki</strong> perfetto:",
-                richiesti: ["shari", "nori", "ebi_tempura", "tobiko"],
-                ingredienti: [
-                    { id: "shari", icon: "🍚", name: "Shari" },
-                    { id: "nori", icon: "🍙", name: "Alga Nori" },
-                    { id: "ebi_tempura", icon: "🍤", name: "Ebi Tempura" },
-                    { id: "tobiko", icon: "🟧", name: "Tobiko" },
-                    { id: "surimi", icon: "🦀", name: "Surimi" }
-                ],
-                errori: {
-                    surimi: "❌ Da te mi aspetto di meglio!"
+                id: 2,
+                label: "24k Baci 💋",
+                full: "Pacchetto Baci: ben 24 mila baci.",
+                validity: "Valido per sempre — all'infinito."
+            },
+            {
+                id: 3,
+                label: "Egiziano 🍵",
+                full: "Pacchetto Egiziano: una lezione di egiziano accompagnata da un caldo tè all'egiziana.",
+                validity: "riscattabile tante tante volte 😂."
+            },
+            {
+                id: 4,
+                label: "Sexy 🔥",
+                full: "Pacchetto Sexy: uno spettacolo sexy esclusivo fatto da me.",
+                validity: "quando vuoi, io ci sono sempre 😈."
+            },
+            {
+                id: 5,
+                label: "Ballo 💃",
+                full: "Pacchetto Ballo: una lezione di ballo caraibico nella nostra casa grande.",
+                validity: "anche qui riscattabile tante tante volte😂"
+            },
+            {
+                id: 6,
+                label: "Cinema 🎬",
+                full: "Pacchetto Cinema: andare al cinema a vedere DUNE.",
+                validity: "non so quando lo tolgono dal cinema."
+            },
+            {
+                id: 7,
+                label: "Niente 😢",
+                full: "Mi dispiace babbo Natale non ti ha portato niente stavolta... riprova tra un minuto!",
+                validity: ""
+            }
+        ];
+
+        const wheelColors = [
+            { color: "#c0392b", textColor: "#fff" },
+            { color: "#1e5631", textColor: "#fff" },
+            { color: "#d4ac0d", textColor: "#2c3e50" },
+            { color: "#922b21", textColor: "#fff" },
+            { color: "#145a32", textColor: "#fff" },
+            { color: "#b7950b", textColor: "#2c3e50" },
+            { color: "#2c3e50", textColor: "#f1c40f" }
+        ];
+
+        const scheduleRules = {
+            "17/12": [1, 7],
+            "18/12": [3, 7],
+            "19/12": [5, 7],
+            "20/12": [6, 7],
+            "21/12": [2, 7],
+            "22/12": [4, 7]
+        };
+
+        const envelopeCodesByDate = {
+            "17/12": { code: "قلبى", prizeId: 1 },
+            "18/12": { code: "حبيبتى", prizeId: 3 },
+            "19/12": { code: "عمرى", prizeId: 5 },
+            "20/12": { code: "حياتى", prizeId: 6 },
+            "21/12": { code: "روحى", prizeId: 2 },
+            "22/12": { code: "عينى", prizeId: 4 }
+        };
+
+        const today = new Date();
+        const day = String(today.getDate()).padStart(2, '0');
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const dateKey = `${day}/${month}`;
+        const fullDateKey = `${today.getFullYear()}-${month}-${day}`;
+
+        let activeTicketUid = null;
+
+        /* ==========================================
+           EFFETTI SONORI E MUSICA NATALIZIA DI SOTTOFONDO
+        ========================================== */
+        let soundEnabled = true;
+        let audioCtx = null;
+        let bgmTimer = null;
+        let bgmNoteIndex = 0;
+
+        const jingleBellsMelody = [
+            [659.25, 1], [659.25, 1], [659.25, 2],
+            [659.25, 1], [659.25, 1], [659.25, 2],
+            [659.25, 1], [783.99, 1], [523.25, 1.5], [587.33, 0.5],
+            [659.25, 4],
+            [698.46, 1], [698.46, 1], [698.46, 1.5], [698.46, 0.5],
+            [698.46, 1], [659.25, 1], [659.25, 1], [659.25, 0.5], [659.25, 0.5],
+            [659.25, 1], [587.33, 1], [587.33, 1], [659.25, 1],
+            [587.33, 2], [783.99, 2]
+        ];
+
+        function ensureAudio() {
+            if (!soundEnabled) return null;
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            if (audioCtx && soundEnabled && !bgmTimer) {
+                startBackgroundMusic();
+            }
+            return audioCtx;
+        }
+
+        function playBellNote(freq, durationSec, volume = 0.032) {
+            if (!audioCtx || !soundEnabled || audioCtx.state !== 'running') return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const overtone = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            overtone.type = 'triangle';
+            overtone.frequency.setValueAtTime(freq * 2, now);
+
+            const overtoneGain = audioCtx.createGain();
+            overtoneGain.gain.setValueAtTime(volume * 0.25, now);
+            overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec * 0.7);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+            osc.connect(gain);
+            overtone.connect(overtoneGain);
+            overtoneGain.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            overtone.start(now);
+            osc.stop(now + durationSec + 0.02);
+            overtone.stop(now + durationSec + 0.02);
+        }
+
+        function startBackgroundMusic() {
+            if (bgmTimer) return;
+            const beatSec = 0.34;
+
+            function scheduleStep() {
+                if (!soundEnabled) {
+                    bgmTimer = setTimeout(scheduleStep, 300);
+                    return;
                 }
-            }        ];
+                const [freq, beats] = jingleBellsMelody[bgmNoteIndex % jingleBellsMelody.length];
+                const stepDuration = beats * beatSec;
+                if (audioCtx && audioCtx.state === 'running') {
+                    playBellNote(freq, stepDuration * 0.92, 0.028);
+                }
+                bgmNoteIndex += 1;
+                bgmTimer = setTimeout(scheduleStep, stepDuration * 1000);
+            }
 
-        let livelloAttuale = 0;
-        let inseriti = [];
+            scheduleStep();
+        }
 
-        function caricaLivello(index) {
-            livelloAttuale = index;
-            inseriti = [];
-            
-            const dati = livelli[index];
-            document.getElementById('level-badge').innerText = `Livello ${index + 1} di 3`;
-            document.getElementById('game-title').innerText = dati.titolo;
-            document.getElementById('game-desc').innerHTML = dati.desc;
-            document.getElementById('feedback').innerText = "";
+        document.addEventListener('pointerdown', () => {
+            if (soundEnabled) ensureAudio();
+        }, { once: true });
 
-            const plate = document.getElementById('plate');
-            plate.innerHTML = `<span id="placeholder-text" class="plate-placeholder">Componi la ricetta... 🥢</span>`;
+        function playTick() {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(780, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.035);
+            gain.gain.setValueAtTime(0.08, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.045);
+        }
 
-            const grid = document.getElementById('ingredients-grid');
-            grid.innerHTML = "";
-            dati.ingredienti.forEach(item => {
-                const el = document.createElement('div');
-                el.className = 'ingredient';
-                el.draggable = true;
-                el.dataset.type = item.id;
-                el.id = `ing-${item.id}`;
-                el.innerHTML = `
-                    <div class="icon">${item.icon}</div>
-                    <span class="name">${item.name}</span>
-                `;
-
-                el.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', item.id));
-                el.addEventListener('click', () => gestisciIngrediente(item.id));
-                
-                grid.appendChild(el);
+        function playWinSound() {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                const start = ctx.currentTime + i * 0.11;
+                osc.frequency.setValueAtTime(freq, start);
+                gain.gain.setValueAtTime(0.001, start);
+                gain.gain.linearRampToValueAtTime(0.14, start + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(start);
+                osc.stop(start + 0.46);
             });
         }
 
-        const plate = document.getElementById('plate');
-        plate.addEventListener('dragover', (e) => { e.preventDefault(); plate.classList.add('drag-over'); });
-        plate.addEventListener('dragleave', () => plate.classList.remove('drag-over'));
-        plate.addEventListener('drop', (e) => {
-            e.preventDefault();
-            plate.classList.remove('drag-over');
-            const type = e.dataTransfer.getData('text/plain');
-            gestisciIngrediente(type);
+        function playLoseSound() {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const notes = [330, 293.66, 246.94];
+            notes.forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                const start = ctx.currentTime + i * 0.18;
+                osc.frequency.setValueAtTime(freq, start);
+                gain.gain.setValueAtTime(0.001, start);
+                gain.gain.linearRampToValueAtTime(0.05, start + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(start);
+                osc.stop(start + 0.26);
+            });
+        }
+
+        const soundToggleBtn = document.getElementById('sound-toggle');
+        soundToggleBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggleBtn.innerText = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) {
+                ensureAudio();
+            }
         });
 
-        function gestisciIngrediente(type) {
-            const dati = livelli[livelloAttuale];
-            const feedback = document.getElementById('feedback');
-
-            if (!dati.richiesti.includes(type)) {
-                feedback.innerText = dati.errori[type] || "❌ Errore! Ingredienti non idonei per un sushi di alto livello!";
-                return;
-            }
-
-            if (inseriti.includes(type)) return;
-
-            feedback.innerText = "";
-            const placeholder = document.getElementById('placeholder-text');
-            if (placeholder) placeholder.style.display = 'none';
-
-            inseriti.push(type);
-            const ingData = dati.ingredienti.find(i => i.id === type);
-            
-            const itemSpan = document.createElement('span');
-            itemSpan.style.fontSize = '1.8rem';
-            itemSpan.title = ingData.name;
-            itemSpan.innerText = ingData.icon;
-            plate.appendChild(itemSpan);
-
-            const el = document.getElementById(`ing-${type}`);
-            if (el) {
-                el.style.opacity = '0.3';
-                el.style.pointerEvents = 'none';
-            }
-
-            if (inseriti.length === dati.richiesti.length) {
-                setTimeout(() => {
-                    if (livelloAttuale + 1 < livelli.length) {
-                        caricaLivello(livelloAttuale + 1);
-                    } else {
-                        document.getElementById('schermata2').classList.add('hidden');
-                        document.getElementById('schermata3').classList.remove('hidden');
-                    }
-                }, 600);
+        /* ==========================================
+           STATO SALVATO (localStorage)
+        ========================================== */
+        function loadState() {
+            const defaultState = {
+                lastDate: fullDateKey,
+                attemptsToday: 0,
+                wonToday: false,
+                lastSpinTime: 0,
+                tickets: []
+            };
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (!saved) return defaultState;
+                if (saved.lastDate !== fullDateKey) {
+                    saved.lastDate = fullDateKey;
+                    saved.attemptsToday = 0;
+                    saved.wonToday = false;
+                    saved.lastSpinTime = 0;
+                }
+                if (!Array.isArray(saved.tickets)) saved.tickets = [];
+                return saved;
+            } catch {
+                return defaultState;
             }
         }
 
-        // SCHERMATA FINALE & WHATSAPP
-        document.getElementById('btn-conferma-ora').addEventListener('click', () => {
-            const oraSelezionata = document.getElementById('select-ora').value;
-            document.getElementById('ora-confermata').innerText = oraSelezionata;
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Impossibile salvare lo stato:', e);
+            }
+        }
 
-            document.getElementById('schermata3').classList.add('hidden');
-            document.getElementById('schermata4').classList.remove('hidden');
+        let state = loadState();
 
-            confetti({ particleCount: 130, spread: 80, origin: { y: 0.6 } });
+        /* ==========================================
+           NEVE E COUNTDOWN NATALE
+        ========================================== */
+        function createSnowflakes() {
+            const snowChars = ['❄', '❅', '❆', '•'];
+            for (let i = 0; i < 32; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.innerText = snowChars[Math.floor(Math.random() * snowChars.length)];
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.fontSize = (Math.random() * 12 + 10) + 'px';
+                flake.style.opacity = Math.random() * 0.7 + 0.3;
+                flake.style.animationDuration = (Math.random() * 6 + 6) + 's, ' + (Math.random() * 3 + 2) + 's';
+                flake.style.animationDelay = (Math.random() * 5) + 's, ' + (Math.random() * 2) + 's';
+                document.body.appendChild(flake);
+            }
+        }
+        createSnowflakes();
 
-            // SOSTITUISCI CON IL TUO NUMERO VERO (es. 393331234567)
-            const tuoNumero = "3914755362"; 
-            const messaggio = encodeURIComponent(`Ho superato il test da vera SUSHIGIRL! 🍣🏆 Ci vediamo stasera HABIBI alle ore ${oraSelezionata}! ❤️`);
-            document.getElementById('whatsapp-link').href = `https://wa.me/${tuoNumero}?text=${messaggio}`;
+        function updateChristmasCountdown() {
+            const el = document.getElementById('christmas-countdown');
+            const now = new Date();
+            let year = now.getFullYear();
+            let christmas = new Date(year, 11, 25, 0, 0, 0);
+            if (now > christmas) {
+                if (now.getMonth() === 11 && now.getDate() === 25) {
+                    el.innerHTML = '🎄 <strong>Buon Natale, amore!</strong> 🎁';
+                    return;
+                }
+                christmas = new Date(year + 1, 11, 25, 0, 0, 0);
+            }
+            const diff = christmas - now;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+            el.innerHTML = `🎅 Mancano a Natale: <strong>${days}g ${String(hours).padStart(2,'0')}h ${String(mins).padStart(2,'0')}m ${String(secs).padStart(2,'0')}s</strong>`;
+        }
+        updateChristmasCountdown();
+        setInterval(updateChristmasCountdown, 1000);
+
+        /* ==========================================
+           DISEGNO RUOTA
+        ========================================== */
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spin-btn');
+        const dateInfo = document.getElementById('date-info');
+        const attemptsInfo = document.getElementById('attempts-info');
+        const numSlices = prizes.length;
+        const arc = (2 * Math.PI) / numSlices;
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        dateInfo.innerText = `📅 Oggi: ${dateKey}`;
+
+        function drawWheel() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = canvas.width / 2;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            prizes.forEach((prize, i) => {
+                const palette = wheelColors[i % wheelColors.length];
+                const angle = i * arc;
+                ctx.beginPath();
+                ctx.fillStyle = palette.color;
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, angle, angle + arc);
+                ctx.lineTo(centerX, centerY);
+                ctx.fill();
+
+                ctx.strokeStyle = "#f1c40f";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(angle + arc / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = palette.textColor;
+                ctx.font = "bold 24px Poppins, sans-serif";
+                ctx.fillText(prize.label, radius - 30, 8);
+                ctx.restore();
+            });
+        }
+        drawWheel();
+
+        /* ==========================================
+           LOGICA TENTATIVI, COOLDOWN E VITTORIA GARANTITA
+        ========================================== */
+        function updateControlsUI() {
+            if (isSpinning) {
+                const remainingWhileSpinning = Math.max(0, MAX_ATTEMPTS_PER_DAY - state.attemptsToday);
+                attemptsInfo.innerText = `🎟️ Prove rimaste oggi: ${remainingWhileSpinning}/${MAX_ATTEMPTS_PER_DAY}`;
+                spinBtn.disabled = true;
+                spinBtn.innerText = 'Sta girando...';
+                return;
+            }
+
+            if (state.wonToday) {
+                attemptsInfo.innerText = `🎟️ Prove rimaste oggi: 0/${MAX_ATTEMPTS_PER_DAY} (Premio vinto!)`;
+                spinBtn.disabled = true;
+                spinBtn.innerText = 'Premio vinto oggi! ✉️';
+                return;
+            }
+
+            const remaining = Math.max(0, MAX_ATTEMPTS_PER_DAY - state.attemptsToday);
+            attemptsInfo.innerText = `🎟️ Prove rimaste oggi: ${remaining}/${MAX_ATTEMPTS_PER_DAY}`;
+
+            if (remaining <= 0) {
+                spinBtn.disabled = true;
+                spinBtn.innerText = 'Prove finite per oggi!';
+                return;
+            }
+
+            const elapsed = Date.now() - state.lastSpinTime;
+            if (state.lastSpinTime > 0 && elapsed < COOLDOWN_MS) {
+                const waitSec = Math.ceil((COOLDOWN_MS - elapsed) / 1000);
+                spinBtn.disabled = true;
+                spinBtn.innerText = `Attendi ${waitSec}s...`;
+                return;
+            }
+
+            spinBtn.disabled = false;
+            spinBtn.innerText = 'Gira la Ruota!';
+        }
+
+        updateControlsUI();
+        setInterval(updateControlsUI, 500);
+
+        function pickTargetIndex() {
+            const allowedIds = scheduleRules[dateKey];
+            const isLastAttempt = (state.attemptsToday === MAX_ATTEMPTS_PER_DAY - 1);
+
+            if (!allowedIds) {
+                const pool = (isLastAttempt && !state.wonToday)
+                    ? prizes.filter(p => p.id !== 7)
+                    : prizes;
+                const chosen = pool[Math.floor(Math.random() * pool.length)];
+                return prizes.findIndex(p => p.id === chosen.id);
+            }
+
+            if (isLastAttempt && !state.wonToday) {
+                const winningIds = allowedIds.filter(id => id !== 7);
+                const chosenId = winningIds[Math.floor(Math.random() * winningIds.length)] ?? allowedIds[0];
+                return prizes.findIndex(p => p.id === chosenId);
+            }
+
+            const chosenId = allowedIds[Math.floor(Math.random() * allowedIds.length)];
+            return prizes.findIndex(p => p.id === chosenId);
+        }
+
+        spinBtn.addEventListener('click', () => {
+            if (isSpinning || state.wonToday) return;
+            if (state.attemptsToday >= MAX_ATTEMPTS_PER_DAY) return;
+            if (state.lastSpinTime > 0 && (Date.now() - state.lastSpinTime) < COOLDOWN_MS) return;
+
+            ensureAudio();
+            isSpinning = true;
+            const targetIndex = pickTargetIndex();
+            const winningPrize = prizes[targetIndex];
+
+            state.attemptsToday += 1;
+            state.lastSpinTime = Date.now();
+            if (winningPrize.id !== 7) {
+                state.wonToday = true;
+            }
+            saveState();
+            updateControlsUI();
+
+            const sliceDeg = 360 / numSlices;
+            const sliceCenterDeg = targetIndex * sliceDeg + sliceDeg / 2;
+            const desiredAngle = (270 - sliceCenterDeg + 360) % 360;
+
+            const spins = 6;
+            const currentMod = currentRotation % 360;
+            const extraRotation = (desiredAngle - currentMod + 360) % 360;
+            const totalRotation = currentRotation + (spins * 360) + extraRotation;
+
+            const duration = 5000;
+            const start = performance.now();
+            const startRotation = currentRotation;
+            let lastSlicePassed = Math.floor(currentRotation / sliceDeg);
+
+            function animate(now) {
+                const elapsed = now - start;
+                const progress = Math.min(elapsed / duration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                currentRotation = startRotation + (totalRotation - startRotation) * ease;
+
+                canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+                const currentSlicePassed = Math.floor(currentRotation / sliceDeg);
+                if (currentSlicePassed !== lastSlicePassed) {
+                    lastSlicePassed = currentSlicePassed;
+                    playTick();
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    updateControlsUI();
+                    handleResult(winningPrize);
+                }
+            }
+
+            requestAnimationFrame(animate);
         });
+
+        /* ==========================================
+           POPUP RISULTATO + ATTIVAZIONE CON CODICE BUSTA
+        ========================================== */
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalText = document.getElementById('modal-text');
+        const envNote = document.getElementById('modal-envelope-note');
+        const modalCodeBox = document.getElementById('modal-code-box');
+        const modalCodeForm = document.getElementById('modal-code-form');
+        const modalCodeInput = document.getElementById('modal-code-input');
+        const modalCodeFeedback = document.getElementById('modal-code-feedback');
+        const modalUnlockedDetails = document.getElementById('modal-unlocked-details');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        function createPendingTicket(prize, ticketDate) {
+            const existing = state.tickets.find(
+                t => t.prizeId === prize.id && t.date === ticketDate
+            );
+            if (existing) return existing;
+
+            const newTicket = {
+                uid: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                prizeId: prize.id,
+                label: prize.label,
+                full: prize.full,
+                validity: prize.validity,
+                date: ticketDate,
+                activated: false,
+                redeemed: false
+            };
+            state.tickets.unshift(newTicket);
+            saveState();
+            renderTickets();
+            return newTicket;
+        }
+
+        function openActivationModalForTicket(ticket, fromWheelWin = false) {
+            activeTicketUid = ticket.uid;
+            modalCodeFeedback.className = 'modal-code-feedback';
+            modalCodeFeedback.innerText = '';
+            modalCodeInput.value = '';
+            modalUnlockedDetails.style.display = 'none';
+            modalUnlockedDetails.innerHTML = '';
+
+            modalTitle.innerText = fromWheelWin
+                ? `Hai vinto: ${ticket.label}! 🎉`
+                : `Attiva: ${ticket.label}`;
+            modalText.innerText = "Habibty❤️, per scprire cosa include il pacchetto devi prendere la busta di oggi e inserire qua sotto il codice che trovi dentro:";
+            envNote.style.display = 'block';
+            modalCodeBox.style.display = 'block';
+
+            // Niente pulsante Chiudi finché non inserisce il codice corretto
+            closeModalBtn.style.display = 'inline-block';
+
+            if (fromWheelWin) {
+                playWinSound();
+                confetti({
+                    particleCount: 130,
+                    spread: 80,
+                    origin: { y: 0.6 },
+                    colors: ['#c0392b', '#1e5631', '#f1c40f', '#ffffff']
+                });
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function handleResult(prize) {
+            modalCodeFeedback.className = 'modal-code-feedback';
+            modalCodeFeedback.innerText = '';
+            modalCodeInput.value = '';
+            modalUnlockedDetails.style.display = 'none';
+            modalUnlockedDetails.innerHTML = '';
+
+            if (prize.id === 7) {
+                activeTicketUid = null;
+                modalTitle.innerText = "Oh no! 🎅";
+                const remaining = Math.max(0, MAX_ATTEMPTS_PER_DAY - state.attemptsToday);
+                modalText.innerText = remaining > 0
+                    ? `${prize.full} Ti restano ancora ${remaining} ${remaining === 1 ? 'tentativo' : 'tentativi'} oggi!`
+                    : "Babbo Natale ha fatto il birbante oggi!";
+                envNote.style.display = 'none';
+                modalCodeBox.style.display = 'none';
+                closeModalBtn.style.display = 'inline-block';
+                playLoseSound();
+                modal.style.display = 'flex';
+                return;
+            }
+
+            const pendingTicket = createPendingTicket(prize, dateKey);
+            openActivationModalForTicket(pendingTicket, true);
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+            modalCodeBox.style.display = 'none';
+            closeModalBtn.style.display = 'none';
+            activeTicketUid = null;
+        }
+
+        function isValidCodeForTicket(rawInput, ticket) {
+            const cleaned = rawInput.trim();
+            if (!cleaned || !ticket) return false;
+
+            const dateRule = envelopeCodesByDate[ticket.date];
+            if (dateRule && dateRule.code.trim() === cleaned && dateRule.prizeId === ticket.prizeId) {
+                return true;
+            }
+
+            const todayRule = envelopeCodesByDate[dateKey];
+            if (todayRule && todayRule.code.trim() === cleaned && todayRule.prizeId === ticket.prizeId) {
+                return true;
+            }
+
+            for (const rule of Object.values(envelopeCodesByDate)) {
+                if (rule.code.trim() === cleaned && rule.prizeId === ticket.prizeId) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        modalCodeForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!activeTicketUid) return;
+            ensureAudio();
+
+            const ticket = state.tickets.find(t => t.uid === activeTicketUid);
+            if (!ticket) return;
+
+            const ok = isValidCodeForTicket(modalCodeInput.value, ticket);
+            modalCodeFeedback.className = 'modal-code-feedback';
+
+            if (!ok) {
+                modalCodeFeedback.classList.add('error');
+                modalCodeFeedback.innerText = "Codice non corretto per questo pacchetto. Controlla la busta!";
+                return;
+            }
+
+            ticket.activated = true;
+            saveState();
+            renderTickets();
+
+            modalCodeBox.style.display = 'none';
+            modalUnlockedDetails.innerHTML = `
+                <div><strong>${ticket.label}</strong></div>
+                <div style="margin-top:4px;">${ticket.full}</div>
+                ${ticket.validity ? `<strong>⏳ Validità: ${ticket.validity}</strong>` : ''}
+            `;
+            modalUnlockedDetails.style.display = 'block';
+            closeModalBtn.style.display = 'inline-block';
+
+            playWinSound();
+            confetti({
+                particleCount: 90,
+                spread: 65,
+                origin: { y: 0.6 },
+                colors: ['#c0392b', '#1e5631', '#f1c40f', '#ffffff']
+            });
+        });
+
+        /* ==========================================
+           RENDER TICKET SBLOCCATI
+        ========================================== */
+        function renderTickets() {
+            const list = document.getElementById('gifts-list');
+            if (!state.tickets.length) {
+                list.innerHTML = `<p class="empty-gifts">Nessun ticket sbloccato ancora. Gira la ruota e inserisci il codice della busta! ✨</p>`;
+                return;
+            }
+
+            list.innerHTML = state.tickets.map(ticket => {
+                if (!ticket.activated) {
+                    return `
+                        <div class="gift-card pending-activation">
+                            <div class="gift-info">
+                                <div class="gift-title">${ticket.label}</div>
+                                <div class="gift-date">Busta del ${ticket.date} • Da attivare con il codice</div>
+                            </div>
+                            <button class="activate-btn" onclick="activateTicket('${ticket.uid}')">Attiva</button>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="gift-card ${ticket.redeemed ? 'redeemed' : ''}">
+                        <div class="gift-info">
+                            <div class="gift-title">${ticket.label}</div>
+                            <div class="gift-desc">${ticket.full}</div>
+                            ${ticket.validity ? `<div class="gift-validity">⏳ ${ticket.validity}</div>` : ''}
+                            <div class="gift-date">Busta del ${ticket.date}${ticket.redeemed ? ' • Riscattato ✅' : ' • Da riscattare'}</div>
+                        </div>
+                        <button class="redeem-btn" onclick="toggleRedeem('${ticket.uid}')">
+                            ${ticket.redeemed ? 'Ripristina' : 'Riscatta'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function activateTicket(uid) {
+            const ticket = state.tickets.find(t => t.uid === uid);
+            if (!ticket) return;
+            openActivationModalForTicket(ticket, false);
+        }
+
+        function toggleRedeem(uid) {
+            const ticket = state.tickets.find(t => t.uid === uid);
+            if (!ticket) return;
+            ticket.redeemed = !ticket.redeemed;
+            saveState();
+            renderTickets();
+        }
+
+        renderTickets();
     </script>
 </body>
 </html>
